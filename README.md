@@ -2,8 +2,9 @@
 
 Aplikasi kasir untuk UMKM dimsum mentai. UAS Pemrograman Terstruktur (SIF625204).
 Semua logika berjalan di **Python**; tampilan memakai **HTML/CSS/JS** yang dilayani server lokal `http.server`
-(library standar, tanpa instalasi). Desain 3 kolom (sidebar, menu, panel pesanan) mengikuti referensi POS,
-dengan palet hangat: Madder `#A41623`, Orange `#F85E00`, Sandy Brown `#FFB563`, Sunset `#FFD29D`, Olive `#918450`.
+(library standar, tanpa instalasi). Desain 3 kolom (sidebar, menu, panel pesanan) mengikuti referensi POS/dashboard. Sidebar bisa
+diciutkan menjadi mode ikon (tombol di pojok atas sidebar; pilihan diingat browser).
+Palet maroon/rose/krem: `#330A10`, `#52181B`, `#905954`, `#CFB2A2`, `#F0E3DB`.
 
 ## Menjalankan
 ```
