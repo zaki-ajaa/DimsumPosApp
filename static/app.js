@@ -3,14 +3,19 @@
    Semua data & logika (sorting, searching, checkout, file) diproses Python lewat /api/...
    File ini hanya menampilkan data dan mengirim input pengguna. */
 
+// Pintasan querySelector: ambil satu elemen.
 const $ = (sel, el = document) => el.querySelector(sel);
+// Pintasan querySelectorAll: ambil semua elemen sebagai array.
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+// Format angka menjadi 'Rp 15.000' (pemisah ribuan Indonesia).
 const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
 /** Escape teks agar aman dimasukkan ke innerHTML (nama produk diketik pengguna). */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Tunda pemanggilan fungsi sampai pengguna berhenti mengetik (mengurangi request ke server).
 const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
+// Status tampilan di browser: data katalog, isi keranjang, filter, dan urutan tabel.
 const state = {
   meta: { kategori: [], metode: [], batas_menipis: 10 },
   katalog: [],
@@ -30,8 +35,10 @@ const ILUSTRASI = {
   Minuman: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M33 4l6 12" stroke="#AD535E" stroke-width="3" stroke-linecap="round"/><path d="M19 20h26l-3.5 34a3 3 0 0 1-3 2.5H25.5a3 3 0 0 1-3-2.5z" fill="#D9B8AB"/><rect x="16" y="15" width="32" height="7" rx="3.5" fill="#A02B3D"/><rect x="25" y="30" width="8" height="8" rx="2" fill="#fff" opacity=".75"/><rect x="34" y="37" width="7" height="7" rx="2" fill="#fff" opacity=".75"/></svg>`,
   Paket: `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="28" width="40" height="26" rx="5" fill="#D9B8AB"/><rect x="9" y="19" width="46" height="11" rx="4" fill="#AD535E"/><rect x="29.5" y="19" width="5" height="35" fill="#A02B3D"/><path d="M32 19c-4-9-12-8-11-3s8 3 11 3zM32 19c4-9 12-8 11-3s-8 3-11 3z" fill="none" stroke="#A02B3D" stroke-width="2.5"/></svg>`,
 };
+// Ambil SVG ilustrasi sesuai kategori; kategori tak dikenal memakai gambar bawaan.
 const ilustrasi = (kategori) => ILUSTRASI[kategori] ||
   `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="18" fill="#D9B8AB"/><circle cx="32" cy="32" r="8" fill="#AD535E"/></svg>`;
+// Buat kotak gambar produk (varian kecil/besar) berisi ilustrasi SVG kategori.
 const tile = (kategori, ukuran = "") => `<div class="tile ${ukuran === true ? "kecil" : ukuran}">${ilustrasi(kategori)}</div>`;
 const ICON_HAPUS = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>`;
 
@@ -49,6 +56,7 @@ async function api(jalur, { metode = "GET", body } = {}) {
 }
 
 let timerToast;
+// Tampilkan pesan singkat di bawah layar; galat=true memberi warna merah. Hilang otomatis.
 function toast(pesan, galat = false) {
   const el = $("#toast");
   el.textContent = pesan;
@@ -58,8 +66,10 @@ function toast(pesan, galat = false) {
 }
 /** Bungkus aksi async agar error tampil sebagai toast, bukan crash. */
 const aman = (fn) => async (...a) => { try { await fn(...a); } catch (e) { toast(e.message, true); } };
+// Susun query string dari objek; nilai kosong/null dibuang.
 const qs = (obj) => new URLSearchParams(Object.entries(obj).filter(([, v]) => v !== "" && v != null)).toString();
 
+// Perbarui angka badge stok menipis di menu Produk (disembunyikan bila 0).
 function setBadgeMenipis(n) {
   const b = $("#badge-menipis");
   b.textContent = n;
@@ -86,12 +96,14 @@ function gambarTabel(el, kolom, baris, sort, { aksi, kelasBaris, kosong = "Tidak
   }).join("");
   el.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${tr || `<tr><td class="kosong-tabel" colspan="${kolom.length + 1}">${kosong}</td></tr>`}</tbody>`;
 }
+// Tentukan kolom dan arah urut: klik kolom yang sama membalik arah, kolom baru mulai dari menaik.
 function ubahUrut(sort, kolom) {
   sort.desc = sort.kolom === kolom ? !sort.desc : false;
   sort.kolom = kolom;
 }
 
 /* ---------- sidebar: mode lebar / ikon saja ---------- */
+// Atur sidebar: mini=true menjadi ikon saja. Pilihan disimpan di localStorage browser.
 function aturSidebar(mini, simpan = true) {
   $("#shell").dataset.mini = mini ? "1" : "0";
   const b = $("#btn-sidebar");
@@ -101,7 +113,9 @@ function aturSidebar(mini, simpan = true) {
 }
 
 /* ---------- navigasi ---------- */
+// Peta nama halaman ke fungsi pemuat datanya (dibungkus `aman` agar error menjadi toast).
 const muat = { kasir: aman(muatKatalog), produk: aman(muatProduk), riwayat: aman(muatRiwayat), laporan: aman(muatLaporan) };
+// Tampilkan halaman `nama` (kasir/produk/riwayat/laporan): sorot menu aktif, atur layout, lalu muat datanya.
 function tampil(nama) {
   $$("#menu button").forEach((b) => {
     const aktif = b.dataset.view === nama;
@@ -114,6 +128,7 @@ function tampil(nama) {
 }
 
 /* ---------- KASIR ---------- */
+// Ambil produk dari API (sesuai kata kunci/kategori/filter) lalu gambar kartu menu.
 async function muatKatalog() {
   const d = await api("/api/produk?" + qs({
     kata: $("#k-cari").value, kategori: state.katKasir, menipis: state.menipisKasir ? "1" : "" }));
@@ -138,6 +153,7 @@ async function muatKatalog() {
       </div></article>`;
   }).join("") || `<p class="kosong">Produk tidak ditemukan</p>`;
 }
+// Tambah `jumlah` produk ke keranjang di browser; tolak bila melebihi stok.
 function tambahKeCart(sku, jumlah = 1) {
   const p = state.katalog.find((x) => x.sku === sku) || state.cart.get(sku)?.p;
   if (!p) return;
@@ -146,6 +162,7 @@ function tambahKeCart(sku, jumlah = 1) {
   state.cart.set(sku, { p, qty });
   gambarCart();
 }
+// Ubah jumlah item keranjang: delta>0 menambah satu, selain itu mengurangi satu (hapus bila nol).
 function ubahQty(sku, delta) {
   const item = state.cart.get(sku);
   if (!item) return;
@@ -154,6 +171,7 @@ function ubahQty(sku, delta) {
   if (item.qty <= 0) state.cart.delete(sku);
   gambarCart();
 }
+// Gambar ulang daftar pesanan di panel kanan, lalu perbarui jumlah item dan total.
 function gambarCart() {
   const items = [...state.cart.values()];
   $("#c-items").innerHTML = items.map(({ p, qty }) => `
@@ -176,6 +194,7 @@ function gambarCart() {
   $("#c-nomor").textContent = jumlah ? `${jumlah} item` : "Pesanan baru";
   hitungTotal();
 }
+// Hitung subtotal, diskon, total, dan kembalian untuk tampilan (server menghitung ulang saat bayar).
 function hitungTotal() {
   const sub = [...state.cart.values()].reduce((a, { p, qty }) => a + p.harga * qty, 0);
   const persen = Math.min(100, Math.max(0, parseInt($("#c-diskon").value, 10) || 0));
@@ -188,6 +207,7 @@ function hitungTotal() {
   $("#c-uang-wrap").style.display = $("#c-kem-wrap").style.display = tunai ? "" : "none";
   $("#c-kem").textContent = rupiah(Math.max(0, (parseInt($("#c-uang").value, 10) || 0) - total));
 }
+// Kirim keranjang ke /api/checkout; bila sukses kosongkan keranjang dan tampilkan struk.
 async function bayar() {
   if (!state.cart.size) return toast("Keranjang masih kosong", true);
   const d = await api("/api/checkout", { metode: "POST", body: {
@@ -202,6 +222,7 @@ async function bayar() {
   await muatKatalog();
   tampilkanStruk(d.struk);
 }
+// Tampilkan dialog struk berisi teks dari server.
 function tampilkanStruk(teks) {
   $("#struk-isi").textContent = teks;
   $("#dlg-struk").showModal();
@@ -216,6 +237,7 @@ const KOLOM_PRODUK = [
   { k: "stok", t: "Stok", angka: true, fmt: (v) => (v <= state.meta.batas_menipis ? `<span class="tag">menipis</span> ` : "") + esc(v) },
 ];
 let daftarProduk = [];
+// Ambil tabel produk dari API dengan pencarian, filter, dan urutan yang sedang aktif.
 async function muatProduk() {
   const s = state.sortProduk;
   const d = await api("/api/produk?" + qs({
@@ -230,6 +252,7 @@ async function muatProduk() {
   });
   $("#p-info").textContent = `${d.produk.length} dari ${d.total} produk ditampilkan · ${d.menipis} stok menipis (baris krem)`;
 }
+// Buka dialog tambah (produk null) atau ubah (produk terisi) dan isi nilai awal form.
 function bukaFormProduk(produk) {
   const f = $("#f-produk");
   state.produkDiubah = produk ? produk.sku : null;
@@ -240,6 +263,7 @@ function bukaFormProduk(produk) {
   $("#f-galat").textContent = "";
   $("#dlg-produk").showModal();
 }
+// Kirim form produk ke API (POST tambah / PUT ubah); error validasi ditampilkan di dialog.
 async function simpanProduk(e) {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target).entries());
@@ -251,6 +275,7 @@ async function simpanProduk(e) {
   toast("Produk tersimpan");
   muatProduk();
 }
+// Konfirmasi lalu hapus produk lewat API.
 async function hapusProduk(sku) {
   const p = daftarProduk.find((x) => x.sku === sku);
   if (!confirm(`Hapus ${p ? p.nama : sku}?`)) return;
@@ -265,6 +290,7 @@ const KOLOM_RIWAYAT = [
   { k: "total", t: "Total", fmt: rupiah, angka: true }, { k: "metode", t: "Metode" },
 ];
 let daftarRiwayat = [];
+// Ambil riwayat transaksi dari API (pencarian dan urutan aktif) lalu gambar tabel.
 async function muatRiwayat() {
   const s = state.sortRiwayat;
   const d = await api("/api/transaksi?" + qs({ kata: $("#r-cari").value, urut: s.kolom, arah: s.desc ? "desc" : "asc" }));
@@ -288,6 +314,7 @@ function gambarGrafik(harian) {
   }).join("");
   return `<svg viewBox="0 0 ${lebar} ${tinggi}" role="img" aria-label="Grafik pendapatan harian"><line x1="0" y1="${dasar}" x2="${lebar}" y2="${dasar}" stroke="#E6D3C8"/>${batang}</svg>`;
 }
+// Ambil laporan dari API: kartu ringkasan, grafik, dan tabel rekap harian.
 async function muatLaporan() {
   const d = await api("/api/laporan");
   const t = d.total;
@@ -303,6 +330,7 @@ async function muatLaporan() {
 }
 
 /* ---------- inisialisasi & event ---------- */
+// Pasang klik pada deretan chip: simpan pilihan, gambar ulang chip, lalu muat ulang data.
 function pasangChips(elId, ambil, simpan, muatFn) {
   $(elId).addEventListener("click", (e) => {
     const b = e.target.closest("button[data-v]"); if (!b) return;
@@ -311,6 +339,7 @@ function pasangChips(elId, ambil, simpan, muatFn) {
     muatFn();
   });
 }
+// Inisialisasi aplikasi: ambil meta dari server, siapkan chip dan sidebar, pasang semua event, tampilkan halaman Kasir.
 async function init() {
   state.meta = await api("/api/meta");
   const itemKat = [{ v: "", t: "Semua" }, ...state.meta.kategori.map((k) => ({ v: k, t: k }))];

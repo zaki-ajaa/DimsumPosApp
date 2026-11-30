@@ -1,6 +1,8 @@
 """models.py - kelas data: Produk, Transaksi, dan Keranjang."""
+# dataclasses: dekorator @dataclass membuat class data (__init__, __repr__, dll.) otomatis.
 from dataclasses import dataclass
 
+# modul internal validasi.py: aturan validasi input dan ValidasiError.
 from .validasi import ValidasiError
 
 BATAS_STOK_MENIPIS = 10  # stok <= angka ini dianggap menipis
@@ -47,6 +49,7 @@ class Keranjang:
     """Keranjang belanja kasir. Menyimpan {sku: [Produk, qty]}."""
 
     def __init__(self):
+        """Buat keranjang kosong. `_item` memetakan SKU -> [objek Produk, jumlah]."""
         self._item = {}
 
     def jumlah(self, sku):
@@ -57,7 +60,9 @@ class Keranjang:
         """Tambah produk; raise ValidasiError bila qty <= 0 atau melebihi stok."""
         if qty <= 0:
             raise ValidasiError("Jumlah harus lebih dari 0")
+        # Jumlah akhir di keranjang = yang sudah ada + yang baru ditambahkan.
         baru = self.jumlah(produk.sku) + qty
+        # Tolak bila jumlah melebihi stok yang tersedia.
         if baru > produk.stok:
             raise ValidasiError(f"Stok {produk.nama} hanya {produk.stok}")
         self._item[produk.sku] = [produk, baru]
@@ -65,6 +70,7 @@ class Keranjang:
     def kurangi(self, sku):
         """Kurangi qty satu; hapus baris bila qty menjadi 0."""
         if sku in self._item:
+            # Kurangi satu; baris dihapus bila jumlahnya menjadi 0.
             self._item[sku][1] -= 1
             if self._item[sku][1] <= 0:
                 del self._item[sku]
@@ -78,6 +84,7 @@ class Keranjang:
         self._item.clear()
 
     def kosong(self):
+        """True bila keranjang tidak berisi item apa pun."""
         return not self._item
 
     def daftar(self):
@@ -86,19 +93,24 @@ class Keranjang:
 
     def baris(self):
         """Baris tabel keranjang: (sku, nama, qty, subtotal)."""
+        # Satu tuple per item: (sku, nama, jumlah, subtotal).
         return [(p.sku, p.nama, q, p.harga * q) for p, q in self._item.values()]
 
     def subtotal(self):
+        """Jumlah harga jual semua item (harga x jumlah) sebelum diskon."""
         return sum(p.harga * q for p, q in self._item.values())
 
     def hpp_total(self):
+        """Total modal (HPP x jumlah) semua item; dipakai untuk menghitung laba transaksi."""
         return sum(p.hpp * q for p, q in self._item.values())
 
     def hitung(self, diskon_persen=0):
         """Hitung (subtotal, diskon_rupiah, total). Diskon harus 0-100 persen."""
+        # Diskon hanya boleh 0 sampai 100 persen.
         if not 0 <= diskon_persen <= 100:
             raise ValidasiError("Diskon harus antara 0 sampai 100 persen")
         sub = self.subtotal()
+        # Pembagian bulat (//) supaya rupiah tidak berkoma.
         diskon = sub * diskon_persen // 100
         return sub, diskon, sub - diskon
 
