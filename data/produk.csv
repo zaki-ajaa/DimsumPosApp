@@ -1,7 +1,7 @@
 sku,nama,kategori,harga,hpp,stok
 DM001,Dimsum Mentai Original,Dimsum,15000,8000,39
 DM002,Dimsum Mentai Keju,Dimsum,18000,10000,35
-DM003,Dimsum Mentai Pedas,Dimsum,17000,9000,29
+DM003,Dimsum Mentai Pedas,Dimsum,17000,9000,28
 DM004,Dimsum Mentai Ayam Udang,Dimsum,20000,11500,25
 DM005,Dimsum Kukus Polos,Dimsum,12000,6000,8
 TP001,Extra Saus Mentai,Topping,4000,1800,60
