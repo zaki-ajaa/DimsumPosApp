@@ -1,7 +1,4 @@
-"""algoritma.py - algoritma pengurutan & pencarian buatan sendiri.
-
-Semua fungsi di sini murni (tidak menyentuh UI/file) sehingga mudah diuji.
-"""
+"""algoritma.py - algoritma pengurutan & pencarian buatan sendiri."""
 
 
 def kunci_urut(nilai):
