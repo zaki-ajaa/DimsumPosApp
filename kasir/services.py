@@ -1,4 +1,4 @@
-"""services.py - logika bisnis kasir (tanpa UI).
+"""services.py - logika bisnis kasir.
 
 Berisi class TokoService (kelola produk, checkout, laporan) dan fungsi bantu.
 """
