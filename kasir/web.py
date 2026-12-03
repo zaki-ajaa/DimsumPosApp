@@ -1,6 +1,6 @@
 """web.py - server HTTP lokal untuk antarmuka HTML/CSS/JS.
 
-Memakai library standar `http.server` (tanpa instalasi tambahan).
+Memakai library standar `http.server`.
   - File tampilan dilayani dari folder `static/`.
   - Semua data & logika tetap diproses Python lewat TokoService (JSON API /api/...).
 """
