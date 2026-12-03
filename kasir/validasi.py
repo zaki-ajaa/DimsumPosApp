@@ -1,7 +1,4 @@
-"""validasi.py - aturan validasi input.
-
-Modul ini murni logika (tanpa UI) sehingga mudah diuji dengan unittest.
-"""
+"""validasi.py - aturan validasi input."""
 
 # Pilihan tetap yang dipakai di seluruh aplikasi
 KATEGORI = ("Dimsum", "Topping", "Minuman", "Paket")
