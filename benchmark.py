@@ -1,7 +1,4 @@
-"""benchmark.py - bukti optimasi algoritma sorting & searching (untuk poin bonus).
-
-Skrip ini BERDIRI SENDIRI: tidak mengubah aplikasi maupun data. Letakkan di folder proyek
-(sejajar dengan main.py), lalu jalankan:
+"""benchmark.py - bukti optimasi algoritma sorting & searching.
 
     python benchmark.py            # ukuran standar (sekitar 5-20 detik, tergantung komputer)
     python benchmark.py --cepat    # ukuran kecil (1-2 detik), untuk uji coba
@@ -11,7 +8,7 @@ Yang dibandingkan:
   2. Pencarian  : pencarian linear O(n)                      vs  binary_search O(log n) milik proyek.
   3. Cache      : mengurutkan ulang tiap pencarian           vs  indeks SKU di-cache (cara TokoService).
 
-Hasil dicetak dalam tabel Markdown (siap ditempel ke laporan) dan disimpan ke hasil_benchmark.txt.
+Hasil dicetak dalam tabel Markdown dan disimpan ke hasil_benchmark.txt.
 Angka waktu bergantung pada komputer, jadi sebutkan spesifikasi/laptopmu di laporan.
 """
 import argparse  # argparse: membaca opsi baris perintah (--cepat)
